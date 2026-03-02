@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydrangea</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;700&family=Playfair+Display:wght@900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── CSS Variables ── */
+    :root {
+      --petal-1: #c9b8e8;
+      --petal-2: #b5cde8;
+      --petal-3: #e8c9d8;
+      --petal-4: #a8c4e0;
+      --petal-5: #d4b8f0;
+      --petal-center: #f0e8ff;
+      --petal-tip: #8fa8d0;
+      --bg-top: #d6e8f5;
+      --bg-mid: #e8d6f0;
+      --bg-bot: #f5e8d6;
+      --shadow-color: rgba(140, 120, 180, 0.25);
+      --glow: rgba(200, 180, 230, 0.6);
+      --text-color: #4a3860;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+    }
+
+    /* ── Particles Canvas ── */
+    #particles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+
+    /* ── Scene ── */
+    .scene {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 1;
+    }
+
+    /* ── Ground Shadow ── */
+    .ground-shadow {
+      position: absolute;
+      bottom: calc(50% - 260px);
+      width: 220px; height: 40px;
+      background: radial-gradient(ellipse, var(--shadow-color) 0%, transparent 75%);
+      border-radius: 50%;
+      filter: blur(8px);
+      animation: shadowBreath 6s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes shadowBreath {
+      0%,100% { transform: scaleX(1) scaleY(1); opacity: .7; }
+      50%      { transform: scaleX(.85) scaleY(.7); opacity: .45; }
+    }
+
+    /* ── Flower Wrapper (sway root) ── */
+    .flower-wrapper {
+      position: relative;
+      width: 340px; height: 340px;
+      transform-origin: 50% 110%;
+      animation: sway 7s ease-in-out infinite;
+    }
+    @keyframes sway {
+      0%   { transform: rotate(0deg) translateY(0px); }
+      20%  { transform: rotate(1.8deg) translateY(-3px); }
+      50%  { transform: rotate(-1.2deg) translateY(1px); }
+      75%  { transform: rotate(1.4deg) translateY(-2px); }
+      100% { transform: rotate(0deg) translateY(0px); }
+    }
+
+    /* ── Stem ── */
+    .stem {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 10px; height: 110px;
+      background: linear-gradient(180deg, #8ab87a 0%, #5a8a4a 100%);
+      border-radius: 5px;
+      box-shadow: inset -2px 0 4px rgba(0,0,0,.15);
+      z-index: 1;
+    }
+    .leaf {
+      position: absolute;
+      width: 60px; height: 36px;
+      background: linear-gradient(135deg, #7ab86a 0%, #4a8840 100%);
+      border-radius: 50% 10% 50% 10%;
+      box-shadow: 0 2px 8px rgba(60,100,40,.2);
+    }
+    .leaf-left  { left: -52px; bottom: 55px; transform: rotate(-30deg); }
+    .leaf-right { right: -52px; bottom: 35px; transform: rotate(20deg) scaleX(-1); }
+
+    /* ── Bloom Head ── */
+    .bloom {
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 300px; height: 290px;
+    }
+
+    /* ── Each floret (mini 4-petal flower) ── */
+    .floret {
+      position: absolute;
+      transform-origin: center;
+    }
+    .floret .petal {
+      position: absolute;
+      width: 28px; height: 22px;
+      border-radius: 50% 50% 30% 30% / 60% 60% 40% 40%;
+      transform-origin: bottom center;
+    }
+    /* 4 petals per floret: top, right, bottom, left */
+    .floret .p1 { transform: rotate(0deg)   translateY(-9px); }
+    .floret .p2 { transform: rotate(90deg)  translateY(-9px); }
+    .floret .p3 { transform: rotate(180deg) translateY(-9px); }
+    .floret .p4 { transform: rotate(270deg) translateY(-9px); }
+
+    /* Floret center dot */
+    .floret .center {
+      position: absolute;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      background: radial-gradient(circle, #fff9ff 0%, #d4c0f0 100%);
+      box-shadow: 0 0 4px rgba(200,180,230,.8);
+      z-index: 2;
+    }
+
+    /* ── Heading ── */
+    .heading {
+      margin-top: 28px;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      letter-spacing: .18em;
+      color: var(--text-color);
+      text-shadow:
+        0 0 30px var(--glow),
+        0 2px 8px rgba(100,80,140,.2);
+      opacity: 0;
+      animation: fadeIn 2.5s 1.2s ease-out forwards, shimmer 4s 3.7s ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0%,100% { text-shadow: 0 0 30px var(--glow), 0 2px 8px rgba(100,80,140,.2); }
+      50%      { text-shadow: 0 0 55px rgba(200,180,240,.9), 0 2px 12px rgba(100,80,140,.35); }
+    }
+    .subhead {
+      margin-top: 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(.85rem, 2vw, 1.1rem);
+      letter-spacing: .35em;
+      color: rgba(90,70,120,.5);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeIn 2.5s 2s ease-out forwards;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<main class="scene">
+  <!-- Floating shadow beneath flower -->
+  <div class="ground-shadow"></div>
+
+  <!-- Flower -->
+  <div class="flower-wrapper" id="flowerWrapper">
+    <div class="bloom" id="bloom"></div>
+    <div class="stem">
+      <div class="leaf leaf-left"></div>
+      <div class="leaf leaf-right"></div>
+    </div>
+  </div>
+
+  <!-- Typography -->
+  <h1 class="heading">SUKAAAAAAAA</h1>
+
+</main>
+
+<script>
+/* ════════════════════════════════════════════
+   HYDRANGEA GENERATOR
+   ════════════════════════════════════════════ */
+(function() {
+
+  /* Color palettes for natural variation */
+  const palettes = [
+    ['#c5b3e8','#b8cce8','#d0b8e8','#a8bee0','#ccc0f0'],
+    ['#b8cce0','#c8b8e8','#b0c8e0','#d8c0e8','#9ab8d8'],
+    ['#d4b8d8','#b8c8e8','#c8b0e0','#b8d0e8','#d0b8f0'],
+    ['#bbc8e8','#c0b0e0','#b8cce8','#ccc0e8','#a8c4e0'],
+  ];
+
+  /* Floret positions — dense cluster approximating a hydrangea head */
+  function buildFlorets() {
+    const florets = [];
+    const cx = 150, cy = 142; // bloom center
+    const R = 125; // outer radius
+
+    // Concentric rings approach
+    const rings = [
+      { count: 1,  r: 0  },
+      { count: 6,  r: 28 },
+      { count: 10, r: 56 },
+      { count: 14, r: 82 },
+      { count: 17, r: 108},
+      { count: 18, r: 130},
+    ];
+
+    rings.forEach(ring => {
+      for (let i = 0; i < ring.count; i++) {
+        const angle = (i / ring.count) * Math.PI * 2 + (ring.r * 0.1);
+        const jitter = ring.r === 0 ? 0 : (Math.random() - 0.5) * 12;
+        const rjit   = ring.r + jitter;
+        const x = cx + Math.cos(angle) * rjit;
+        const y = cy + Math.sin(angle) * rjit * 0.88; // slight oval
+        florets.push({ x, y, r: rjit, angle });
+      }
+    });
+    return florets;
+  }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function petalGradient(hue) {
+    // Each floret picks a slightly varied color
+    const palette = palettes[Math.floor(Math.random() * palettes.length)];
+    return palette[Math.floor(Math.random() * palette.length)];
+  }
+
+  const bloom = document.getElementById('bloom');
+  const florets = buildFlorets();
+
+  /* Depth layering: florets further from center appear slightly smaller/darker */
+  const maxR = 130;
+
+  florets.forEach((f, idx) => {
+    const depth = 1 - (f.r / maxR) * 0.25; // 1.0 → 0.75
+    const size  = rand(0.8, 1.1) * depth;
+    const baseColor = petalGradient();
+
+    const el = document.createElement('div');
+    el.className = 'floret';
+    el.style.cssText = `
+      left: ${f.x}px;
+      top:  ${f.y}px;
+      transform: translate(-50%,-50%) scale(${size}) rotate(${rand(0,90)}deg);
+      z-index: ${Math.round(10 - f.r / 15)};
+    `;
+
+    /* Build 4 petals */
+    for (let p = 0; p < 4; p++) {
+      const petal = document.createElement('div');
+      petal.className = `petal p${p+1}`;
+
+      /* Slight color variation per petal */
+      const hShift = (Math.random() - 0.5) * 20;
+      const lShift = (Math.random() - 0.5) * 10;
+      const col = shiftColor(baseColor, hShift, lShift);
+      const tipCol = darken(col, 18 + f.r * 0.1);
+      const veinCol = lighten(col, 15);
+
+      petal.style.cssText = `
+        background: radial-gradient(ellipse at 50% 85%, ${veinCol} 0%, ${col} 45%, ${tipCol} 100%);
+        box-shadow:
+          inset 0 -3px 6px rgba(0,0,0,.08),
+          inset 0 2px 4px rgba(255,255,255,.3),
+          0 2px 6px ${hexToRgba(tipCol, 0.2)};
+        width: ${rand(22,30)}px;
+        height: ${rand(18,24)}px;
+      `;
+      el.appendChild(petal);
+    }
+
+    const center = document.createElement('div');
+    center.className = 'center';
+    center.style.background = `radial-gradient(circle, #fffcff 0%, ${lighten(baseColor,25)} 100%)`;
+    el.appendChild(center);
+
+    /* Individual petal animation — each floret sways slightly differently */
+    const dur   = rand(4, 8);
+    const delay = rand(0, 5);
+    const amp   = rand(0.3, 1.2);
+    el.style.animation = `petalWave${idx % 3} ${dur}s ${delay}s ease-in-out infinite`;
+
+    bloom.appendChild(el);
+  });
+
+  /* Inject unique petal wave keyframes */
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes petalWave0 {
+      0%,100% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(var(--r,0deg)); }
+      33% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(calc(var(--r,0deg) + 1.5deg)) translateY(-1px); }
+      66% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(calc(var(--r,0deg) - 1deg)); }
+    }
+    @keyframes petalWave1 {
+      0%,100% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(var(--r,0deg)); }
+      40% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(calc(var(--r,0deg) - 1.8deg)) translateY(1px); }
+      70% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(calc(var(--r,0deg) + 0.8deg)); }
+    }
+    @keyframes petalWave2 {
+      0%,100% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(var(--r,0deg)); }
+      50% { transform: translate(-50%,-50%) scale(var(--s,1)) rotate(calc(var(--r,0deg) + 2deg)) translateY(-1.5px); }
+    }
+  `;
+  document.head.appendChild(style);
+
+  /* Store scale+rotate into CSS vars per element for the keyframe trick */
+  bloom.querySelectorAll('.floret').forEach(el => {
+    const t = el.style.transform;
+    const scaleMatch = t.match(/scale\(([\d.]+)\)/);
+    const rotateMatch = t.match(/rotate\(([\d.]+)deg\)/);
+    el.style.setProperty('--s', scaleMatch ? scaleMatch[1] : '1');
+    el.style.setProperty('--r', rotateMatch ? rotateMatch[1] + 'deg' : '0deg');
+  });
+
+  /* ── JavaScript wind randomness ── */
+  const wrapper = document.getElementById('flowerWrapper');
+  let targetRot = 0, currentRot = 0;
+  let windTimer = 0;
+
+  function updateWind(ts) {
+    if (ts - windTimer > rand(2500, 5000)) {
+      windTimer = ts;
+      targetRot = (Math.random() - 0.5) * 3.5;
+    }
+    currentRot += (targetRot - currentRot) * 0.012;
+    wrapper.style.transform = `rotate(${currentRot}deg) translateY(${Math.sin(ts/2800)*3}px)`;
+    requestAnimationFrame(updateWind);
+  }
+  requestAnimationFrame(updateWind);
+
+
+  /* ════════════════════════════════════════════
+     COLOR HELPERS
+     ════════════════════════════════════════════ */
+  function hexToRgb(hex) {
+    const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return r ? { r: parseInt(r[1],16), g: parseInt(r[2],16), b: parseInt(r[3],16) } : {r:180,g:170,b:210};
+  }
+  function hexToRgba(hex, a) {
+    const {r,g,b} = hexToRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+  function clamp(v,lo,hi) { return Math.max(lo, Math.min(hi, v)); }
+  function toHex(n) { return clamp(Math.round(n),0,255).toString(16).padStart(2,'0'); }
+  function shiftColor(hex, hShift, lShift) {
+    const {r,g,b} = hexToRgb(hex);
+    return '#' + toHex(r+hShift) + toHex(g+hShift) + toHex(b+lShift);
+  }
+  function darken(hex, amt) {
+    const {r,g,b} = hexToRgb(hex);
+    return '#' + toHex(r-amt) + toHex(g-amt) + toHex(b-amt);
+  }
+  function lighten(hex, amt) {
+    const {r,g,b} = hexToRgb(hex);
+    return '#' + toHex(r+amt) + toHex(g+amt) + toHex(b+amt);
+  }
+
+})();
+
+
+/* ════════════════════════════════════════════
+   PARTICLE SYSTEM
+   ════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x = Math.random() * W;
+      this.y = init ? Math.random() * H : H + 10;
+      this.r = 1 + Math.random() * 2.5;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = -(0.15 + Math.random() * 0.35);
+      this.alpha = 0;
+      this.maxAlpha = 0.12 + Math.random() * 0.18;
+      this.phase = Math.random() * Math.PI * 2;
+      this.wobble = 0.2 + Math.random() * 0.4;
+      const cols = ['200,190,240','180,210,240','220,190,230','160,200,240'];
+      this.col = cols[Math.floor(Math.random() * cols.length)];
+    }
+    update(t) {
+      this.x += this.vx + Math.sin(t * 0.001 + this.phase) * this.wobble;
+      this.y += this.vy;
+      if (this.y < H * 0.6) this.alpha += 0.003;
+      else this.alpha -= 0.002;
+      this.alpha = Math.max(0, Math.min(this.maxAlpha, this.alpha));
+      if (this.y < -10) this.reset(false);
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${this.col},${this.alpha})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 55; i++) particles.push(new Particle());
+
+  function loop(t) {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(t); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
